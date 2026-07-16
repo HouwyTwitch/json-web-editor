@@ -183,6 +183,12 @@ body.single #splitter {
   display: none;
 }
 
+/* The remaining panel always fills the width, even after the splitter
+   was dragged (which leaves an inline flex-basis on the left panel). */
+body.single #panel-left {
+  flex: 1 1 auto !important;
+}
+
 .panel-menu {
   flex: 0 0 auto;
   height: var(--menu-h);
