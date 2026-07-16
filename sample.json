@@ -1,0 +1,18 @@
+{
+  "name": "JSON Editor",
+  "description": "A static, ad-free JSON & CSV editor",
+  "version": "1.0.0",
+  "offline": true,
+  "views": ["tree", "text", "table"],
+  "features": {
+    "csv": true,
+    "dragAndDrop": true,
+    "localStorageAutosave": true,
+    "themes": ["auto", "light", "dark"]
+  },
+  "team": [
+    { "name": "Ada", "role": "engineer", "active": true },
+    { "name": "Linus", "role": "maintainer", "active": true },
+    { "name": "Grace", "role": "advisor", "active": false }
+  ]
+}
