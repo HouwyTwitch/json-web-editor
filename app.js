@@ -502,10 +502,31 @@ $("#theme-toggle").addEventListener("click", () => {
   applyTheme(currentTheme);
 });
 
+/* ---- Maximize: expand one panel to full screen ---- */
+const panelEls = { left: $("#panel-left"), right: $("#panel-right") };
+let maximized = ""; // "", "left", or "right"
+
+function applyMaximized(side) {
+  maximized = side === "left" || side === "right" ? side : "";
+  document.body.classList.toggle("has-maximized", Boolean(maximized));
+  for (const [key, el] of Object.entries(panelEls)) {
+    const on = key === maximized;
+    el.classList.toggle("maximized", on);
+    const btn = $(".panel-expand", el);
+    if (!btn) continue;
+    btn.title = on ? "Restore two-panel view" : "Expand this panel to full screen";
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-pressed", String(on));
+  }
+  store.set("maximized", maximized);
+}
+
 /* ---- Single / two panel toggle ---- */
 function applySplit(single) {
   document.body.classList.toggle("single", single);
   $("#split-toggle").textContent = single ? "One panel" : "Two panels";
+  // The lone panel already fills the screen, so drop any maximized panel.
+  if (single && maximized) applyMaximized("");
 }
 let single = store.get("single", "false") === "true";
 applySplit(single);
@@ -518,6 +539,31 @@ $("#split-toggle").addEventListener("click", () => {
 /* ---- Boot editors ---- */
 const left = new Panel("left");
 const right = new Panel("right");
+
+/* ---- Wire per-panel expand buttons ---- */
+for (const [side, el] of Object.entries(panelEls)) {
+  const btn = $(".panel-expand", el);
+  if (!btn) continue;
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    applyMaximized(maximized === side ? "" : side);
+  });
+}
+// Restore a previously maximized panel (ignored while in single-panel mode).
+if (!single) {
+  const savedMax = store.get("maximized", "");
+  if (savedMax === "left" || savedMax === "right") applyMaximized(savedMax);
+}
+// Escape leaves full-screen mode, but let an open dropdown close first.
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.key !== "Escape" || !maximized) return;
+    if (document.querySelector(".dropdown.open")) return;
+    applyMaximized("");
+  },
+  true
+);
 
 /* ---- Transfer buttons on the splitter ---- */
 document.querySelectorAll(".xfer").forEach((btn) => {
