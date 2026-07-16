@@ -189,6 +189,37 @@ body.single #panel-left {
   flex: 1 1 auto !important;
 }
 
+/* ---------- Maximize one panel to full screen ---------- */
+.panel-expand {
+  flex: 0 0 auto;
+}
+.panel-expand .compress-icon {
+  display: none;
+}
+.panel.maximized .panel-expand .expand-icon {
+  display: none;
+}
+.panel.maximized .panel-expand .compress-icon {
+  display: inline-block;
+}
+
+/* While one panel is maximized, hide the other panel and the splitter, and
+   let the maximized panel fill the whole workspace (overriding any inline
+   flex-basis left behind by dragging the splitter). */
+body.has-maximized .splitter,
+body.has-maximized .panel:not(.maximized) {
+  display: none;
+}
+body.has-maximized .panel.maximized {
+  flex: 1 1 auto !important;
+}
+
+/* In single-panel mode the lone panel already fills the screen, so the
+   per-panel expand control would be redundant. */
+body.single .panel-expand {
+  display: none;
+}
+
 .panel-menu {
   flex: 0 0 auto;
   height: var(--menu-h);
